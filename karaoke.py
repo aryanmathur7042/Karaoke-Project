@@ -6,6 +6,8 @@ import shutil
 if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8')
 
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
+
 try:
     import pygame
 except ImportError:
@@ -72,7 +74,7 @@ def draw_ui(previous_lyric, current_lyric, upcoming_lyrics):
             
     # Push footer down
     print("\n" * 3)
-    print(f"{DARK_GRAY}{'Press Ctrl+C to Stop'.center(w)}{RESET}")
+    print(f"{DARK_GRAY}{'Press Ctrl+C to Stop'.center(w)}{RESET}", flush=True)
 
 def play_lyrics(audio_file, lyrics_file):
     # Enable ANSI escape chars in windows terminal if required
@@ -81,13 +83,16 @@ def play_lyrics(audio_file, lyrics_file):
         
     lyrics = parse_lrc(lyrics_file)
     
-    os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
     pygame.mixer.init()
     pygame.mixer.music.load(audio_file)
     
     clear_screen()
-    print("\n\nLoading...")
     GLOBAL_OFFSET = 0.0 
+    
+    # Show initial UI instantly so screen isn't blank
+    if lyrics:
+        up_lines = [l[1] for l in lyrics[0:2]]
+        draw_ui("", "🎵 MUSIC STARTING 🎵", up_lines)
     
     pygame.mixer.music.play()
     
